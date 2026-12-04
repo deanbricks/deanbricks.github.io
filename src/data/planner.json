@@ -1,5 +1,22 @@
 {
   "calendar": true,
-  "items": [],
+  "items": [
+    {
+      "id": "mx8mq87hxc5qj",
+      "kind": "event",
+      "title": "안토",
+      "date": "2026-12-20",
+      "endDate": "2026-12-21",
+      "color": "green"
+    },
+    {
+      "id": "mx8mpwhr3ijli",
+      "kind": "event",
+      "title": "토익",
+      "date": "2026-12-27",
+      "project": "p-mx8iid2v6y1dp",
+      "color": "blue"
+    }
+  ],
   "checks": {}
 }
