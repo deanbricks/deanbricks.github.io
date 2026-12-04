@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/prose.css';
 import '../styles/widgets.css';
 import '../styles/sections.css';
+import '../styles/things.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { site, url } from '../lib/site';
@@ -12,7 +13,7 @@ interface Props {
 	description?: string;
 	image?: string;
 	type?: 'website' | 'article';
-	current?: 'home' | 'timeline' | 'tags' | 'search' | 'post' | 'projects' | 'series';
+	current?: 'home' | 'timeline' | 'tags' | 'topics' | 'search' | 'post' | 'projects' | 'series';
 }
 
 const { title, description = site.description, image, type = 'website', current } = Astro.props;
@@ -87,9 +88,29 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
 					poster.replaceWith(frame);
 				});
 
-				const onScroll = () => root.toggleAttribute('data-scrolled', window.scrollY > 4);
-				onScroll();
+				// The header's border once the page moves, and the reading progress
+				// line along it (hidden on pages too short to scroll).
+				const bar = document.querySelector('[data-scroll-progress]');
+				let queued = false;
+				const update = () => {
+					queued = false;
+					const y = window.scrollY;
+					root.toggleAttribute('data-scrolled', y > 4);
+					if (!bar) return;
+					const max = root.scrollHeight - window.innerHeight;
+					bar.toggleAttribute('data-flat', max < 1);
+					bar.style.transform = `scaleX(${max < 1 ? 0 : Math.min(1, Math.max(0, y / max))})`;
+				};
+				const onScroll = () => {
+					if (queued) return;
+					queued = true;
+					requestAnimationFrame(update);
+				};
+				update();
 				window.addEventListener('scroll', onScroll, { passive: true });
+				window.addEventListener('resize', onScroll, { passive: true });
+				// The page grows as images load and groups open.
+				if ('ResizeObserver' in window) new ResizeObserver(onScroll).observe(document.body);
 			})();
 		</script>
 	</body>

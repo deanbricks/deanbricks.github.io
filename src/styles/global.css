@@ -34,34 +34,41 @@
 }
 
 /* ------------------------------------------------------------------------
- * Color tokens, after Dotflowy's default theme: a grayscale base and one
- * solid blue accent used sparingly (counts, links, the active item).
+ * Color tokens, after Things 3: white pages, quiet grays, and one
+ * clear blue for what is chosen (today, the active item, checked boxes).
+ * Section marks use Things' list colors (see things.css).
  * --------------------------------------------------------------------- */
 :root {
 	color-scheme: light;
-	--bg: oklch(0.98 0 0);
-	--surface: oklch(0.99 0 0);
-	--fg: oklch(0.27 0 0);
-	--fg-strong: oklch(0.205 0 0);
-	--fg-soft: oklch(0.45 0 0);
-	--muted: oklch(0.55 0 0);
-	--muted-bg: oklch(0.97 0 0);
-	--hover-bg: oklch(0.955 0 0);
-	--border: oklch(0.922 0 0);
-	--accent: oklch(0.58 0.13 250);
-	--on-accent: oklch(0.985 0 0);
-	--radius: 0.625rem;
+	--bg: #ffffff;
+	--surface: #ffffff;
+	--fg: #2b2e33;
+	--fg-strong: #17191c;
+	--fg-soft: #575c64;
+	--muted: #8a9099;
+	--muted-bg: #f3f4f6;
+	--hover-bg: #eef0f3;
+	--border: #e6e8eb;
+	--accent: #1b7bf5;
+	--on-accent: #ffffff;
+	--selected-bg: #e3edfd;
+	--radius: 10px;
+	--shadow-float:
+		0 0 0 0.5px rgb(0 0 0 / 0.08),
+		0 2px 6px rgb(0 0 0 / 0.06),
+		0 12px 32px rgb(0 0 0 / 0.1);
 
-	--hue-red: oklch(0.64 0.2 25);
-	--hue-orange: oklch(0.7 0.17 55);
-	--hue-yellow: oklch(0.82 0.16 90);
-	--hue-green: oklch(0.68 0.17 150);
-	--hue-teal: oklch(0.68 0.12 195);
-	--hue-blue: oklch(0.62 0.18 255);
-	--hue-purple: oklch(0.62 0.2 310);
+	--hue-red: #f0544f;
+	--hue-orange: #f5973a;
+	--hue-yellow: #f6c443;
+	--hue-green: #49b968;
+	--hue-teal: #36aec2;
+	--hue-blue: #1b7bf5;
+	--hue-purple: #9a5cf0;
 	--ink-l: 0.42;
 
-	--font-sans: 'NanumSquare Neo', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
+	--font-sans:
+		'NanumSquare Neo', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
 		system-ui, sans-serif;
 	--font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'NanumSquare Neo', monospace;
 
@@ -71,17 +78,22 @@
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
-	--bg: oklch(0.205 0 0);
-	--surface: oklch(0.25 0 0);
-	--fg: oklch(0.92 0 0);
-	--fg-strong: oklch(0.985 0 0);
-	--fg-soft: oklch(0.8 0 0);
-	--muted: oklch(0.708 0 0);
-	--muted-bg: oklch(0.269 0 0);
-	--hover-bg: oklch(0.25 0 0);
-	--border: oklch(1 0 0 / 10%);
-	--accent: oklch(0.72 0.13 250);
-	--on-accent: oklch(0.205 0 0);
+	--bg: #1d1e21;
+	--surface: #25262a;
+	--fg: #e3e4e6;
+	--fg-strong: #f6f6f7;
+	--fg-soft: #b3b6bb;
+	--muted: #8b8f96;
+	--muted-bg: #2a2c30;
+	--hover-bg: #303237;
+	--border: rgb(255 255 255 / 8%);
+	--accent: #3a8bff;
+	--on-accent: #ffffff;
+	--selected-bg: rgb(58 139 255 / 22%);
+	--shadow-float:
+		0 0 0 0.5px rgb(255 255 255 / 0.08),
+		0 2px 6px rgb(0 0 0 / 0.3),
+		0 12px 32px rgb(0 0 0 / 0.45);
 	--ink-l: 0.85;
 }
 
@@ -103,6 +115,11 @@
 html {
 	-webkit-text-size-adjust: 100%;
 	scroll-padding-top: calc(var(--header-h) + 24px);
+}
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
 }
 
 body {

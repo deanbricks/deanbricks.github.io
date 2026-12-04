@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { COVER_COLORS } from './lib/cover';
 
 // Files in src/content/posts are written by the Obsidian plugin
 // ("GitHub Blog Publisher"). Edits made directly here are overwritten on the
@@ -17,8 +18,13 @@ const posts = defineCollection({
 			date: z.coerce.date(),
 			updated: z.coerce.date().optional(),
 			description: z.string().default(''),
+			// 주제: what the post is about, several allowed. Older posts had tags instead.
+			topics: z.array(z.string()).default([]),
 			tags: z.array(z.string()).default([]),
 			cover: image().optional(),
+			// No cover photo: a colour and an emoji stand in for it.
+			coverColor: z.enum(COVER_COLORS).optional(),
+			coverEmoji: z.string().optional(),
 			// First photo of the post, for the list when there is no cover.
 			thumbnail: image().optional(),
 			// A series groups posts in order; a project (its key) collects them on its page.

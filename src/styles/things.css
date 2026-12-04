@@ -1,0 +1,186 @@
+/* ------------------------------------------------------------------------
+ * The Things 3 look, laid over the blog's sections and widgets: a coloured
+ * glyph before each section title, grey counts, grey capsule tags, rows that
+ * light up on hover, soft cards, thin blue bars and rounded-square checks.
+ * Loaded last, after global, prose, widgets and sections. The Obsidian plugin
+ * reuses it scoped to .gbp-w, like the others.
+ * --------------------------------------------------------------------- */
+
+/* ------------------------------------------------------ section titles */
+.section-title {
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.section-title .count {
+	margin-left: 8px;
+	color: var(--muted);
+	font-weight: 500;
+}
+.calendar-section .section-title::before,
+.projects-section .section-title::before,
+.tl-head .section-title::before,
+.articles .section-title::before {
+	content: '';
+	display: inline-block;
+	width: 22px;
+	height: 22px;
+	margin-right: 10px;
+	vertical-align: -3px;
+	background: var(--glyph-c, var(--accent));
+	-webkit-mask: var(--glyph) center / contain no-repeat;
+	mask: var(--glyph) center / contain no-repeat;
+}
+/* 일정: Upcoming's red calendar */
+.calendar-section .section-title::before {
+	--glyph-c: var(--hue-red);
+	--glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6.5 4.5h11a3 3 0 0 1 3 3v2.5h-17V7.5a3 3 0 0 1 3-3z'/><path d='M3.5 10v8a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-8' fill='none' stroke='black' stroke-width='2.2'/><path d='M8 2.5v4M16 2.5v4' stroke='black' stroke-width='2.2' stroke-linecap='round'/></svg>");
+}
+/* 프로젝트: a project's blue progress ring */
+.projects-section .section-title::before {
+	--glyph-c: var(--hue-blue);
+	--glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.4'/><path d='M12 6a6 6 0 0 1 6 6h-6z'/></svg>");
+}
+/* 타임라인: Today's yellow star */
+.tl-head .section-title::before {
+	--glyph-c: var(--hue-yellow);
+	--glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.2l2.95 6 6.6.95-4.78 4.66 1.13 6.57L12 17.3l-5.9 3.08 1.13-6.57L2.45 9.15l6.6-.95z'/></svg>");
+}
+/* 글: Anytime's teal stack */
+.articles .section-title::before {
+	--glyph-c: var(--hue-teal);
+	--glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z'/><path d='M22 12.6l-9.2 4.2a2 2 0 0 1-1.6 0L2 12.6M22 17.6l-9.2 4.2a2 2 0 0 1-1.6 0L2 17.6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+
+/* ------------------------------------------------------------- capsules */
+.chip {
+	padding: 4px 11px;
+	background: var(--muted-bg);
+	color: var(--fg-soft);
+	font-size: 13px;
+	font-weight: 500;
+}
+.chip .n {
+	color: var(--muted);
+	font-weight: 600;
+}
+.tl-tag,
+.tl-project {
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--muted-bg);
+	color: var(--fg-soft);
+	font-size: 12.5px;
+	font-weight: 500;
+}
+.tl-tag:hover,
+.tl-project:hover {
+	background: var(--hover-bg);
+	color: var(--fg-strong);
+}
+.pstatus {
+	padding: 3px 9px;
+	font-size: 12px;
+	font-weight: 600;
+}
+.tl-more {
+	border: 0;
+	background: var(--muted-bg);
+	color: var(--fg);
+	font-weight: 600;
+}
+.tl-more:hover {
+	background: var(--hover-bg);
+	color: var(--fg-strong);
+}
+
+/* ----------------------------------------------------------- list rows */
+.post-list > li + li {
+	margin-top: 8px;
+}
+.post-item {
+	gap: 40px;
+	margin: 0 -16px;
+	padding: 16px;
+	border-radius: var(--radius);
+	transition: background-color 0.15s;
+}
+.post-item:hover {
+	background: var(--hover-bg);
+}
+.post-item:hover .post-title {
+	color: var(--fg-strong);
+}
+.post-title {
+	font-size: 21px;
+	font-weight: 700;
+}
+.post-desc {
+	font-size: 16px;
+	font-weight: 400;
+}
+.post-category,
+.post-time {
+	font-size: 14px;
+}
+.post-thumb {
+	width: 220px;
+	border-radius: var(--radius);
+}
+.post-item:hover .post-thumb img {
+	transform: none;
+}
+
+/* ---------------------------------------------------------------- cards */
+.pcard {
+	border-radius: 14px;
+	box-shadow:
+		0 0 0 1px var(--border),
+		0 1px 2px rgb(0 0 0 / 0.04);
+}
+.pcard:hover {
+	box-shadow:
+		0 0 0 1px var(--border),
+		0 6px 20px rgb(0 0 0 / 0.07);
+	transform: none;
+}
+.pcard-emoji {
+	border-radius: var(--radius);
+}
+.pcard-title {
+	font-weight: 700;
+}
+.pbar {
+	height: 6px;
+	box-shadow: none;
+}
+.pbar.lg {
+	height: 10px;
+}
+.pbar-fill {
+	background: var(--hue-blue);
+}
+
+/* ---------------------------------------------------------- timeline */
+.tl-list::before {
+	width: 1px;
+	left: 21.5px;
+}
+.tl-marker {
+	box-shadow:
+		0 0 0 4px var(--bg),
+		0 0 0 1px var(--border) inset;
+}
+
+/* ------------------------------------------------------------ checks */
+/* Things' rounded squares, blue once done. */
+.cal-check {
+	border-radius: 3.5px;
+}
+.pp-check {
+	border-radius: 5px;
+	box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+.pp-items .is-done .pp-check {
+	background: var(--hue-blue);
+}

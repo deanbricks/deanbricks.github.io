@@ -1,30 +1,35 @@
 ---
 import { getCollection } from 'astro:content';
-import { site, url } from '../lib/site';
+import { hasMark, nameParts } from '../lib/brand-name';
+import { getPosts, site, topicsOf, url } from '../lib/site';
 import Avatar from './Avatar.astro';
 import Icon from './Icon.astro';
 
 interface Props {
-	current?: 'home' | 'timeline' | 'tags' | 'search' | 'post' | 'projects' | 'series';
+	current?: 'home' | 'timeline' | 'tags' | 'topics' | 'search' | 'post' | 'projects' | 'series';
 }
 const { current } = Astro.props;
 const hasProjects = (await getCollection('projects')).length > 0;
-const hasSeries = (await getCollection('posts')).some((p) => p.data.series?.trim());
+const posts = await getPosts();
+const hasSeries = posts.some((p) => p.data.series?.trim());
+const hasTopics = posts.some((p) => topicsOf(p).length > 0);
 ---
 
 <header class="site-header">
 	<div class="inner">
 		<a class="brand" href={url()}>
 			<Avatar size={28} />
-			<span class="brand-name">{site.title}</span>
+			<span class:list={['brand-name', { 'has-mark': hasMark(site.brand) }]}>
+				{nameParts(site.brand).map((p) => (p.strong ? <strong>{p.text}</strong> : p.text))}
+			</span>
 		</a>
 		<nav aria-label="사이트">
 			<div class="links">
 				<a class:list={['nav-link', { active: current === 'home' }]} href={url()}>글</a>
+				{hasTopics && <a class:list={['nav-link', { active: current === 'topics' }]} href={url('topics/')}>주제</a>}
 				{hasSeries && <a class:list={['nav-link', { active: current === 'series' }]} href={url('series/')}>시리즈</a>}
 				{hasProjects && <a class:list={['nav-link', { active: current === 'projects' }]} href={url('projects/')}>프로젝트</a>}
 				<a class:list={['nav-link', { active: current === 'timeline' }]} href={url('timeline/')}>타임라인</a>
-				<a class:list={['nav-link', { active: current === 'tags' }]} href={url('tags/')}>태그</a>
 			</div>
 			<a class="icon-button" href={url('search/')} aria-label="검색" title="검색">
 				<Icon name="search" />
@@ -35,6 +40,8 @@ const hasSeries = (await getCollection('posts')).some((p) => p.data.series?.trim
 			</button>
 		</nav>
 	</div>
+	<!-- How far down the page is read; Base.astro moves it as the page scrolls. -->
+	<div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
 </header>
 
 <style>
@@ -51,6 +58,26 @@ const hasSeries = (await getCollection('posts')).some((p) => p.data.series?.trim
 	}
 	:global(html[data-scrolled]) .site-header {
 		border-bottom-color: var(--border);
+	}
+	/* A thin blue line along the header's bottom edge, over its border. */
+	.scroll-progress {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -1px;
+		height: 2px;
+		pointer-events: none;
+	}
+	.scroll-progress span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: left center;
+		will-change: transform;
+	}
+	.scroll-progress span[data-flat] {
+		display: none;
 	}
 	.inner {
 		height: 100%;
@@ -73,6 +100,13 @@ const hasSeries = (await getCollection('posts')).some((p) => p.data.series?.trim
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+	/* "**dean**bricks": only the marked part is bold */
+	.brand-name.has-mark {
+		font-weight: 400;
+	}
+	.brand-name strong {
+		font-weight: 900;
 	}
 	nav {
 		display: flex;
@@ -98,7 +132,8 @@ const hasSeries = (await getCollection('posts')).some((p) => p.data.series?.trim
 		color: var(--fg-strong);
 	}
 	.nav-link.active {
-		font-weight: 700;
+		background: var(--hover-bg);
+		font-weight: 600;
 		color: var(--fg-strong);
 	}
 	nav :global(.icon-moon) {

@@ -80,6 +80,11 @@ const projects = new Map((await getProjects()).map((p) => [p.data.key, p]));
 	)
 }
 
+<script>
+	import { slidingPill } from '../lib/pill';
+	for (const seg of document.querySelectorAll<HTMLElement>('.tl-sort')) slidingPill(seg);
+</script>
+
 <script is:inline>
 	(() => {
 		for (const root of document.querySelectorAll('[data-timeline]')) {

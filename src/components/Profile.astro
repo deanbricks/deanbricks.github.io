@@ -1,14 +1,15 @@
 ---
 import { site } from '../lib/site';
 import Avatar from './Avatar.astro';
+import { linkKind } from '../lib/link-kinds';
 import Icon, { type IconName } from './Icon.astro';
 
 const name = site.author || site.title;
+const LINK_ICONS: readonly string[] = ['github', 'instagram', 'at-sign', 'twitter', 'youtube', 'linkedin', 'mail', 'rss', 'globe'];
 
 function iconFor(link: string): IconName {
-	if (link.includes('github.com')) return 'github';
-	if (link.startsWith('mailto:')) return 'mail';
-	return 'globe';
+	const icon = linkKind(link).icon;
+	return (LINK_ICONS.includes(icon) ? icon : 'globe') as IconName;
 }
 ---
 

@@ -1,5 +1,6 @@
 import { type CollectionEntry, getCollection } from 'astro:content';
 import raw from '../site.config.json';
+import { plainName } from './brand-name';
 
 // src/site.config.json is written by the Obsidian plugin from its settings tab.
 export interface SiteLink {
@@ -16,7 +17,10 @@ export interface SiteAvatar {
 	emoji: string;
 }
 export interface SiteConfig {
+	/** The name as plain text. */
 	title: string;
+	/** The name as written, where "**dean**bricks" makes "dean" stand out in the logo. */
+	brand: string;
 	description: string;
 	author: string;
 	avatar: SiteAvatar;
@@ -27,7 +31,8 @@ export interface SiteConfig {
 const loaded = raw as Partial<SiteConfig>;
 const rawAvatar = (loaded.avatar ?? {}) as Partial<SiteAvatar>;
 export const site: SiteConfig = {
-	title: loaded.title || '내 블로그',
+	title: plainName(loaded.title ?? '') || '내 블로그',
+	brand: (loaded.brand ?? loaded.title ?? '').trim() || '내 블로그',
 	description: loaded.description || '',
 	author: loaded.author || '',
 	avatar: { image: (rawAvatar.image ?? '').trim(), emoji: (rawAvatar.emoji ?? '').trim() },
@@ -107,6 +112,36 @@ export async function getProjects(): Promise<Project[]> {
 			STATUS_ORDER[a.data.status] - STATUS_ORDER[b.data.status] ||
 			(b.data.start ?? '').localeCompare(a.data.start ?? '') ||
 			a.data.title.localeCompare(b.data.title, 'ko'),
+	);
+}
+
+/** A post's topics (주제); posts published before topics existed have tags. */
+export const topicsOf = (post: Post): string[] => (post.data.topics.length ? post.data.topics : post.data.tags);
+export const topicSlug = (name: string) => tagSlug(name);
+export const topicUrl = (name: string) => url(`topics/${topicSlug(name)}/`);
+
+export interface Topic {
+	name: string;
+	slug: string;
+	/** Newest first. */
+	posts: Post[];
+	updated: Date;
+}
+
+/** Posts grouped by topic: the biggest first, then the most recently written to. */
+export async function getTopics(): Promise<Topic[]> {
+	const map = new Map<string, Topic>();
+	for (const post of await getPosts()) {
+		for (const name of topicsOf(post)) {
+			const slug = topicSlug(name);
+			const t = map.get(slug) ?? { name, slug, posts: [], updated: post.data.date };
+			t.posts.push(post);
+			if (post.data.date > t.updated) t.updated = post.data.date;
+			map.set(slug, t);
+		}
+	}
+	return [...map.values()].sort(
+		(a, b) => b.posts.length - a.posts.length || b.updated.valueOf() - a.updated.valueOf() || a.name.localeCompare(b.name, 'ko'),
 	);
 }
 

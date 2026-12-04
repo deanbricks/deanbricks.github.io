@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, getTopics, postUrl, topicUrl } from '../../lib/site';
+
+const topics = await getTopics();
+---
+
+<Base current="topics" title="주제" description="주제별로 모아 본 글">
+	<div class="container page">
+		<h1 class="section-title">주제<span class="count">{topics.length}</span></h1>
+		{
+			topics.length === 0 ? (
+				<p class="empty">아직 주제가 없어요. 글을 쓸 때 주제를 정하면 여기에 모여요.</p>
+			) : (
+				<ul class="gcard-grid">
+					{topics.map((t) => (
+						<li class="gcard">
+							<a class="gcard-name" href={topicUrl(t.name)}>
+								{t.name}
+							</a>
+							<p class="gcard-meta">
+								{t.posts.length}편 · 최근 {formatDate(t.updated)}
+							</p>
+							<ol class="gcard-list">
+								{t.posts.slice(0, 4).map((p) => (
+									<li>
+										<span>·</span>
+										<a href={postUrl(p)}>{p.data.title}</a>
+									</li>
+								))}
+							</ol>
+							{t.posts.length > 4 && (
+								<a class="gcard-all" href={topicUrl(t.name)}>
+									{t.posts.length}편 모두 보기 →
+								</a>
+							)}
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.page {
+		max-width: calc(1049px + var(--page-x) * 2);
+		padding-top: 80px;
+		padding-bottom: 80px;
+	}
+	@media (max-width: 720px) {
+		.page {
+			padding-top: 48px;
+		}
+	}
+</style>

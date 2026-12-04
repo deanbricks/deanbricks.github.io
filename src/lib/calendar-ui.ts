@@ -24,6 +24,7 @@ import {
 	WEEKDAYS,
 	ymd,
 } from './calendar-core';
+import { slidingPill } from './pill';
 
 export type CalView = 'month' | 'day';
 
@@ -185,6 +186,7 @@ export function renderCalendar(root: HTMLElement, opts: CalendarOptions): Calend
 	seg.setAttribute('aria-label', '보기');
 	const monthBtn = btn('', seg, '월간');
 	const dayBtn = btn('', seg, '일간');
+	slidingPill(seg);
 	if (opts.actions) opts.actions(h('div', 'cal-actions', tools));
 	const body = h('div', 'cal-body', root);
 

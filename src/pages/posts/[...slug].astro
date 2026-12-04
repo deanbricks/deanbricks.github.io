@@ -16,8 +16,10 @@ import {
 	postUrl,
 	projectUrl,
 	readingMinutes,
-	tagUrl,
+	topicsOf,
+	topicUrl,
 } from '../../lib/site';
+import { coverTint } from '../../lib/cover';
 
 export const getStaticPaths = (async () => {
 	const posts = await getPosts();
@@ -33,7 +35,10 @@ interface Props {
 	older?: Post;
 }
 const { post, newer, older } = Astro.props;
-const { title, date, updated, description, tags, cover, thumbnail } = post.data;
+const { title, date, updated, description, cover, thumbnail, coverColor, coverEmoji } = post.data;
+const topics = topicsOf(post);
+// No cover photo, but a colour and an emoji chosen for it.
+const tinted = !cover && Boolean(coverColor || coverEmoji);
 const series = post.data.series ? (await getSeries()).find((s) => s.posts.some((p) => p.id === post.id)) : undefined;
 const project = post.data.project ? (await getProjects()).find((p) => p.data.key === post.data.project) : undefined;
 const { Content, headings } = await render(post);
@@ -45,7 +50,7 @@ const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpg'
 
 <Base type="article" current="post" title={title} description={description || undefined} image={og?.src}>
 	<article data-pagefind-body>
-		<header class:list={['hero', { 'has-cover': cover }]}>
+		<header class:list={['hero', { 'has-cover': cover, 'has-tint': tinted }]} style={tinted ? `--tint: ${coverTint(coverColor)}` : undefined}>
 			{
 				cover && (
 					<Image
@@ -60,6 +65,7 @@ const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpg'
 				)
 			}
 			<div class="hero-inner">
+				{tinted && coverEmoji && <div class="hero-emoji" aria-hidden="true">{coverEmoji}</div>}
 				<h1>{title}</h1>
 				<p class="meta" data-pagefind-ignore>
 					<time datetime={date.toISOString()}>{formatDate(date)}</time>
@@ -116,12 +122,12 @@ const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpg'
 				</div>
 
 				{
-					tags.length > 0 && (
-						<ul class="tags" data-pagefind-ignore>
-							{tags.map((tag) => (
+					topics.length > 0 && (
+						<ul class="tags" data-pagefind-ignore aria-label="주제">
+							{topics.map((topic) => (
 								<li>
-									<a class="chip" href={tagUrl(tag)}>
-										#{tag}
+									<a class="chip" href={topicUrl(topic)}>
+										{topic}
 									</a>
 								</li>
 							))}
@@ -249,6 +255,21 @@ const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpg'
 		position: absolute;
 		inset: 0;
 		background: linear-gradient(180deg, rgb(0 0 0 / 0.1) 0%, rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0.6) 100%);
+	}
+	.hero.has-tint {
+		margin-top: calc(var(--header-h) * -1);
+		padding-top: calc(var(--header-h) + 88px);
+		padding-bottom: 64px;
+		background:
+			radial-gradient(90% 120% at 25% 0%, color-mix(in oklab, var(--tint) 26%, transparent), transparent 70%),
+			color-mix(in oklab, var(--tint) 13%, var(--bg));
+	}
+	.hero-emoji {
+		margin-bottom: 20px;
+		font-size: 80px;
+		line-height: 1;
+		font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', var(--font-sans);
+		filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.14));
 	}
 	.hero-bg {
 		position: absolute;
@@ -455,6 +476,13 @@ const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpg'
 		.hero.has-cover {
 			min-height: 360px;
 			padding-bottom: 40px;
+		}
+		.hero.has-tint {
+			padding-top: calc(var(--header-h) + 48px);
+			padding-bottom: 40px;
+		}
+		.hero-emoji {
+			font-size: 60px;
 		}
 		.meta {
 			font-size: 14px;

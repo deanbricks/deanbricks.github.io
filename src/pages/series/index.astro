@@ -14,21 +14,21 @@ const projectOf = (key: string) => projects.find((p) => p.data.key === key);
 			series.length === 0 ? (
 				<p class="empty">아직 시리즈가 없어요. 글 속성에 series를 달면 여기에 모여요.</p>
 			) : (
-				<ul class="grid">
+				<ul class="gcard-grid">
 					{series.map((s) => (
-						<li class="card">
-							<a class="name" href={seriesUrl(s.name)}>
+						<li class="gcard">
+							<a class="gcard-name" href={seriesUrl(s.name)}>
 								{s.name}
 							</a>
-							<p class="meta">
+							<p class="gcard-meta">
 								{s.posts.length}편 · 최근 {formatDate(s.updated)}
 								{s.projects.map((k) => projectOf(k)).filter(Boolean).map((p) => (
-									<a class="proj" href={projectUrl(p!)}>
+									<a href={projectUrl(p!)}>
 										{p!.data.emoji} {p!.data.title}
 									</a>
 								))}
 							</p>
-							<ol>
+							<ol class="gcard-list">
 								{s.posts.slice(0, 4).map((p, i) => (
 									<li>
 										<span>{i + 1}</span>
@@ -37,7 +37,7 @@ const projectOf = (key: string) => projects.find((p) => p.data.key === key);
 								))}
 							</ol>
 							{s.posts.length > 4 && (
-								<a class="all" href={seriesUrl(s.name)}>
+								<a class="gcard-all" href={seriesUrl(s.name)}>
 									{s.posts.length}편 모두 보기 →
 								</a>
 							)}
@@ -55,73 +55,9 @@ const projectOf = (key: string) => projects.find((p) => p.data.key === key);
 		padding-top: 80px;
 		padding-bottom: 80px;
 	}
-	.grid {
-		list-style: none;
-		margin: 28px 0 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-		gap: 20px;
-	}
-	.card {
-		padding: 24px;
-		border-radius: 20px;
-		background: var(--surface);
-		box-shadow: inset 0 0 0 1px var(--border);
-	}
-	.name {
-		font-size: 20px;
-		font-weight: 800;
-		color: var(--fg-strong);
-	}
-	.name:hover {
-		text-decoration: underline;
-	}
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 10px;
-		margin: 6px 0 0;
-		font-size: 14px;
-		color: var(--muted);
-	}
-	.proj {
-		font-weight: 700;
-		color: var(--fg-soft);
-	}
-	ol {
-		list-style: none;
-		margin: 16px 0 0;
-		padding: 0;
-		display: grid;
-		gap: 6px;
-	}
-	ol li {
-		display: flex;
-		gap: 10px;
-		font-size: 15px;
-	}
-	ol span {
-		min-width: 16px;
-		color: var(--accent);
-		font-weight: 700;
-		text-align: right;
-	}
-	ol a:hover {
-		text-decoration: underline;
-	}
-	.all {
-		display: inline-block;
-		margin-top: 14px;
-		font-size: 14px;
-		color: var(--accent);
-	}
 	@media (max-width: 720px) {
 		.page {
 			padding-top: 48px;
-		}
-		.grid {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>

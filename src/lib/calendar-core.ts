@@ -218,10 +218,9 @@ export function normalizeItems(raw: unknown): CalItem[] {
 	return out;
 }
 
-/** What the blog may show: no private items, no notes. */
+/** What the blog shows: every 일정 and 할일 (they are all public), without their notes. */
 export function publicItems(items: CalItem[]): CalItem[] {
 	return items
-		.filter((i) => !i.private)
 		.map(({ note: _note, private: _private, ...rest }) => rest)
 		.sort(compareItems);
 }

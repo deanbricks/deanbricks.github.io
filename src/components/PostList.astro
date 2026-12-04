@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
-import { formatDate, type Post, postUrl } from '../lib/site';
+import { formatDate, type Post, postUrl, topicsOf } from '../lib/site';
+import PostThumb from './PostThumb.astro';
 
 interface Props {
 	posts: Post[];
@@ -17,16 +17,12 @@ const { posts } = Astro.props;
 				<li>
 					<a class="post-item" href={postUrl(post)}>
 						<div class="post-text">
-							{post.data.tags.length > 0 && <span class="post-category">{post.data.tags.slice(0, 3).join(', ')}</span>}
+							{topicsOf(post).length > 0 && <span class="post-category">{topicsOf(post).slice(0, 3).join(', ')}</span>}
 							<h3 class="post-title">{post.data.title}</h3>
 							{post.data.description && <p class="post-desc">{post.data.description}</p>}
 							<time class="post-time" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
 						</div>
-						{(post.data.cover ?? post.data.thumbnail) && (
-							<div class="post-thumb">
-								<Image src={(post.data.cover ?? post.data.thumbnail)!} width={540} alt="" loading="lazy" />
-							</div>
-						)}
+						<PostThumb post={post} width={540} />
 					</a>
 				</li>
 			))}

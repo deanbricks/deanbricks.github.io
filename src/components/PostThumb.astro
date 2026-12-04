@@ -1,0 +1,31 @@
+---
+// A post's picture in lists: its cover photo, else the colour-and-emoji cover
+// chosen for it, else its first photo. Nothing when it has none of these.
+import { Image } from 'astro:assets';
+import { coverTint } from '../lib/cover';
+import type { Post } from '../lib/site';
+
+interface Props {
+	post: Post;
+	width: number;
+	class?: string;
+}
+const { post, width, class: cls = 'post-thumb' } = Astro.props;
+const { cover, thumbnail, coverColor, coverEmoji } = post.data;
+const tinted = !cover && Boolean(coverColor || coverEmoji);
+const photo = cover ?? (tinted ? undefined : thumbnail);
+---
+
+{
+	photo ? (
+		<div class={cls}>
+			<Image src={photo} width={width} alt="" loading="lazy" />
+		</div>
+	) : (
+		tinted && (
+			<div class:list={[cls, 'cover-tint']} style={`--tint: ${coverTint(coverColor)}`} aria-hidden="true">
+				{coverEmoji && <span class="cover-emoji">{coverEmoji}</span>}
+			</div>
+		)
+	)
+}

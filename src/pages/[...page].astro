@@ -8,7 +8,7 @@ import PostList from '../components/PostList.astro';
 import Profile from '../components/Profile.astro';
 import Timeline from '../components/Timeline.astro';
 import Base from '../layouts/Base.astro';
-import { getPosts, getProjects, getTimeline, type Post, url } from '../lib/site';
+import { getPosts, getProjects, getSeries, getTimeline, getTopics, type Post, seriesUrl, topicUrl, url } from '../lib/site';
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const posts = await getPosts();
@@ -23,6 +23,10 @@ const first = page.currentPage === 1;
 const timeline = first ? await getTimeline() : [];
 const allPosts = first ? await getPosts() : [];
 const projects = first ? await getProjects() : [];
+// 글: 최신순, or grouped by topic or by series (first page only).
+const topics = first ? await getTopics() : [];
+const series = first ? await getSeries() : [];
+const GROUP_SHOWN = 3;
 const active = projects.filter((p) => p.data.status === 'active').slice(0, 4);
 const counts = (key: string) => ({
 	posts: allPosts.filter((p) => p.data.project === key).length,
@@ -60,12 +64,106 @@ const counts = (key: string) => ({
 			)
 		}
 		{first && <Timeline entries={timeline} limit={5} showAllLink />}
-		<section class:list={['articles', { later: page.currentPage > 1 }]}>
-			<h2 class="section-title">글<span class="count">{page.total}</span></h2>
-			<div class="articles-list">
-				<PostList posts={page.data} />
+		<section class:list={['articles', { later: page.currentPage > 1 }]} data-articles>
+			<div class="articles-head">
+				<h2 class="section-title">글<span class="count">{page.total}</span></h2>
+				{
+					(topics.length > 0 || series.length > 0) && (
+						<div class="tl-sort articles-view" role="group" aria-label="글 보기">
+							<button type="button" data-view="all" aria-pressed="true">
+								최신순
+							</button>
+							{topics.length > 0 && (
+								<button type="button" data-view="topics" aria-pressed="false">
+									주제별
+								</button>
+							)}
+							{series.length > 0 && (
+								<button type="button" data-view="series" aria-pressed="false">
+									시리즈별
+								</button>
+							)}
+						</div>
+					)
+				}
 			</div>
-			<Pagination current={page.currentPage} last={page.lastPage} />
+			<div class="articles-list" data-panel="all">
+				<PostList posts={page.data} />
+				<Pagination current={page.currentPage} last={page.lastPage} />
+			</div>
+			{
+				topics.length > 0 && (
+					<div class="post-groups" data-panel="topics" hidden>
+						{topics.map((t) => (
+							<section class="post-group">
+								<div class="post-group-head">
+									<h3 class="post-group-name">
+										<a href={topicUrl(t.name)}>{t.name}</a>
+									</h3>
+									<span class="post-group-count">{t.posts.length}편</span>
+									{t.posts.length > GROUP_SHOWN && (
+										<a class="post-group-more" href={topicUrl(t.name)}>
+											모두 보기 →
+										</a>
+									)}
+								</div>
+								<PostList posts={t.posts.slice(0, GROUP_SHOWN)} />
+							</section>
+						))}
+					</div>
+				)
+			}
+			{
+				series.length > 0 && (
+					<div class="post-groups" data-panel="series" hidden>
+						{series.map((s) => (
+							<section class="post-group">
+								<div class="post-group-head">
+									<h3 class="post-group-name">
+										<a href={seriesUrl(s.name)}>{s.name}</a>
+									</h3>
+									<span class="post-group-count">{s.posts.length}편</span>
+									{s.posts.length > GROUP_SHOWN && (
+										<a class="post-group-more" href={seriesUrl(s.name)}>
+											모두 보기 →
+										</a>
+									)}
+								</div>
+								<PostList posts={s.posts.slice(0, GROUP_SHOWN)} />
+							</section>
+						))}
+					</div>
+				)
+			}
 		</section>
 	</div>
 </Base>
+
+<script>
+	// 글: 최신순 · 주제별 · 시리즈별. The choice is kept for the next visit.
+	import { slidingPill } from '../lib/pill';
+
+	const KEY = 'articles-view';
+	for (const sec of document.querySelectorAll<HTMLElement>('[data-articles]')) {
+		const seg = sec.querySelector<HTMLElement>('.articles-view');
+		if (!seg) continue;
+		const show = (view: string) => {
+			for (const b of seg.querySelectorAll<HTMLButtonElement>('button[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+			for (const p of sec.querySelectorAll<HTMLElement>('[data-panel]')) p.hidden = p.dataset.panel !== view;
+		};
+		let saved: string | null = null;
+		try {
+			saved = localStorage.getItem(KEY);
+		} catch {}
+		if (saved && seg.querySelector(`[data-view="${saved}"]`)) show(saved);
+		slidingPill(seg);
+		seg.addEventListener('click', (e) => {
+			const view = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-view]')?.dataset.view;
+			if (!view) return;
+			show(view);
+			try {
+				localStorage.setItem(KEY, view);
+			} catch {}
+		});
+	}
+</script>

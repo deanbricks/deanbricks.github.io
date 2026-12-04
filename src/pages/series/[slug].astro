@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import type { GetStaticPaths } from 'astro';
+import PostThumb from '../../components/PostThumb.astro';
 import Base from '../../layouts/Base.astro';
 import { formatDate, getProjects, getSeries, postUrl, projectUrl, type Series } from '../../lib/site';
 
@@ -41,9 +41,7 @@ const projects = (await getProjects()).filter((p) => series.projects.includes(p.
 								{post.data.description && <p>{post.data.description}</p>}
 								<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
 							</div>
-							{(post.data.cover ?? post.data.thumbnail) && (
-								<Image class="thumb" src={(post.data.cover ?? post.data.thumbnail)!} width={320} alt="" loading="lazy" />
-							)}
+							<PostThumb post={post} width={320} class="thumb" />
 						</a>
 					</li>
 				))
@@ -125,8 +123,16 @@ const projects = (await getProjects()).filter((p) => series.projects.includes(p.
 	.thumb {
 		width: 140px;
 		height: 94px;
+		overflow: hidden;
+		border-radius: 10px;
+	}
+	.thumb :global(img) {
+		width: 100%;
+		height: 100%;
 		object-fit: cover;
-		border-radius: 12px;
+	}
+	.thumb :global(.cover-emoji) {
+		font-size: 36px;
 	}
 	@media (max-width: 720px) {
 		.page {
