@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { formatDate, type Post, postUrl } from '../lib/site';
+
+interface Props {
+	posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+{
+	posts.length === 0 ? (
+		<p class="empty">아직 발행한 글이 없어요.</p>
+	) : (
+		<ul class="post-list">
+			{posts.map((post) => (
+				<li>
+					<a class="post-item" href={postUrl(post)}>
+						<div class="post-text">
+							{post.data.tags.length > 0 && <span class="post-category">{post.data.tags.slice(0, 3).join(', ')}</span>}
+							<h3 class="post-title">{post.data.title}</h3>
+							{post.data.description && <p class="post-desc">{post.data.description}</p>}
+							<time class="post-time" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+						</div>
+						{(post.data.cover ?? post.data.thumbnail) && (
+							<div class="post-thumb">
+								<Image src={(post.data.cover ?? post.data.thumbnail)!} width={540} alt="" loading="lazy" />
+							</div>
+						)}
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}

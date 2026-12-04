@@ -1,0 +1,43 @@
+---
+import ProjectCard from '../../components/ProjectCard.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, getProjects, getTimeline } from '../../lib/site';
+
+const projects = await getProjects();
+const posts = await getPosts();
+const timeline = await getTimeline();
+const count = (key: string) => ({
+	posts: posts.filter((p) => p.data.project === key).length,
+	notes: timeline.filter((t) => t.data.project === key).length,
+});
+---
+
+<Base current="projects" title="프로젝트" description="진행 중인 프로젝트와 매일의 달성도">
+	<div class="container page">
+		<h1 class="section-title">프로젝트<span class="count">{projects.length}</span></h1>
+		{
+			projects.length === 0 ? (
+				<p class="empty">아직 공개한 프로젝트가 없어요.</p>
+			) : (
+				<div class="project-grid">
+					{projects.map((p) => (
+						<ProjectCard project={p} {...count(p.data.key)} />
+					))}
+				</div>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.page {
+		max-width: calc(1049px + var(--page-x) * 2);
+		padding-top: 80px;
+		padding-bottom: 80px;
+	}
+	@media (max-width: 720px) {
+		.page {
+			padding-top: 48px;
+		}
+	}
+</style>

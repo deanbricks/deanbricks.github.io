@@ -1,0 +1,469 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import Comments from '../../components/Comments.astro';
+import Icon from '../../components/Icon.astro';
+import SeriesBox from '../../components/SeriesBox.astro';
+import Base from '../../layouts/Base.astro';
+import {
+	commentsEnabled,
+	formatDate,
+	getPosts,
+	getProjects,
+	getSeries,
+	type Post,
+	postUrl,
+	projectUrl,
+	readingMinutes,
+	tagUrl,
+} from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	return posts.map((post, i) => ({
+		params: { slug: post.id },
+		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	post: Post;
+	newer?: Post;
+	older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { title, date, updated, description, tags, cover, thumbnail } = post.data;
+const series = post.data.series ? (await getSeries()).find((s) => s.posts.some((p) => p.id === post.id)) : undefined;
+const project = post.data.project ? (await getProjects()).find((p) => p.data.key === post.data.project) : undefined;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
+const minutes = readingMinutes(post.body);
+const ogSource = cover ?? thumbnail;
+const og = ogSource ? await getImage({ src: ogSource, width: 1200, format: 'jpg' }) : undefined;
+---
+
+<Base type="article" current="post" title={title} description={description || undefined} image={og?.src}>
+	<article data-pagefind-body>
+		<header class:list={['hero', { 'has-cover': cover }]}>
+			{
+				cover && (
+					<Image
+						class="hero-bg"
+						src={cover}
+						widths={[800, 1280, 1920]}
+						sizes="100vw"
+						alt=""
+						loading="eager"
+						data-pagefind-ignore
+					/>
+				)
+			}
+			<div class="hero-inner">
+				<h1>{title}</h1>
+				<p class="meta" data-pagefind-ignore>
+					<time datetime={date.toISOString()}>{formatDate(date)}</time>
+					<span aria-hidden="true">·</span>
+					<span>{minutes}분 읽기</span>
+					{
+						updated && (
+							<>
+								<span aria-hidden="true">·</span>
+								<span>
+									수정 <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+								</span>
+							</>
+						)
+					}
+					{
+						project && (
+							<>
+								<span aria-hidden="true">·</span>
+								<a class="project-link" href={projectUrl(project)}>
+									{project.data.emoji} {project.data.title}
+								</a>
+							</>
+						)
+					}
+				</p>
+			</div>
+		</header>
+
+		<div class="layout">
+			<aside class="rail" aria-label="공유" data-pagefind-ignore>
+				<button class="rail-btn" type="button" data-copy-link aria-label="링크 복사" title="링크 복사">
+					<Icon name="link" />
+				</button>
+				<button class="rail-btn" type="button" data-share aria-label="공유하기" title="공유하기" hidden>
+					<Icon name="share" />
+				</button>
+				{
+					commentsEnabled && (
+						<a class="rail-btn" href="#comments" aria-label="댓글로 이동" title="댓글">
+							<Icon name="message" />
+						</a>
+					)
+				}
+				<button class="rail-btn" type="button" data-to-top aria-label="맨 위로" title="맨 위로">
+					<Icon name="arrow-up" />
+				</button>
+			</aside>
+
+			<div class="body">
+				{series && <SeriesBox series={series} current={post.id} />}
+				<div class="prose" id="content">
+					<Content />
+				</div>
+
+				{
+					tags.length > 0 && (
+						<ul class="tags" data-pagefind-ignore>
+							{tags.map((tag) => (
+								<li>
+									<a class="chip" href={tagUrl(tag)}>
+										#{tag}
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+
+				{
+					(newer || older) && (
+						<nav class="adjacent" aria-label="다른 글" data-pagefind-ignore>
+							{older ? (
+								<a class="adj prev" href={postUrl(older)}>
+									<span class="label">이전 글</span>
+									<span class="adj-title">{older.data.title}</span>
+								</a>
+							) : (
+								<span />
+							)}
+							{newer ? (
+								<a class="adj next" href={postUrl(newer)}>
+									<span class="label">다음 글</span>
+									<span class="adj-title">{newer.data.title}</span>
+								</a>
+							) : (
+								<span />
+							)}
+						</nav>
+					)
+				}
+
+				<Comments />
+			</div>
+
+			<aside class="toc-wrap" data-pagefind-ignore>
+				{
+					toc.length > 1 && (
+						<nav class="toc" aria-label="목차">
+							<ol>
+								{toc.map((h) => (
+									<li class={`d${h.depth}`}>
+										<a href={`#${h.slug}`} data-toc={h.slug}>
+											{h.text}
+										</a>
+									</li>
+								))}
+							</ol>
+						</nav>
+					)
+				}
+			</aside>
+		</div>
+	</article>
+
+	<div class="toast" role="status" aria-live="polite" hidden>링크를 복사했어요</div>
+</Base>
+
+<script is:inline>
+	(() => {
+		const toast = document.querySelector('.toast');
+		let timer;
+		const show = (text) => {
+			toast.textContent = text;
+			toast.hidden = false;
+			clearTimeout(timer);
+			timer = setTimeout(() => (toast.hidden = true), 1800);
+		};
+		document.querySelector('[data-copy-link]')?.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(location.href);
+				show('링크를 복사했어요');
+			} catch {
+				show('복사하지 못했어요');
+			}
+		});
+		const share = document.querySelector('[data-share]');
+		if (share && navigator.share) {
+			share.hidden = false;
+			share.addEventListener('click', () => {
+				navigator.share({ title: document.title, url: location.href }).catch(() => {});
+			});
+		}
+		document.querySelector('[data-to-top]')?.addEventListener('click', () => {
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		});
+
+		// Highlight the section being read in the table of contents.
+		const links = [...document.querySelectorAll('[data-toc]')];
+		if (!links.length) return;
+		const targets = links.map((a) => document.getElementById(a.dataset.toc)).filter(Boolean);
+		const setActive = (id) => {
+			for (const a of links) a.classList.toggle('active', a.dataset.toc === id);
+		};
+		const update = () => {
+			let current = targets[0]?.id;
+			for (const t of targets) {
+				if (t.getBoundingClientRect().top < 160) current = t.id;
+				else break;
+			}
+			setActive(current);
+		};
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+	})();
+</script>
+
+<style>
+	/* Hero */
+	.hero {
+		position: relative;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding: 120px var(--page-x) 0;
+		text-align: center;
+	}
+	.hero.has-cover {
+		min-height: clamp(420px, 68vh, 640px);
+		margin-top: calc(var(--header-h) * -1);
+		padding-bottom: 72px;
+		color: #fff;
+		overflow: hidden;
+	}
+	.hero.has-cover::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(180deg, rgb(0 0 0 / 0.1) 0%, rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0.6) 100%);
+	}
+	.hero-bg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.hero-inner {
+		position: relative;
+		z-index: 1;
+		max-width: 900px;
+	}
+	.hero h1 {
+		margin: 0 0 20px;
+		font-size: clamp(30px, 4.6vw, 52px);
+		font-weight: 800;
+		line-height: 1.35;
+		letter-spacing: -0.01em;
+		color: var(--fg-strong);
+		text-wrap: balance;
+	}
+	.hero.has-cover h1 {
+		color: #fff;
+	}
+	.meta {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin: 0;
+		font-size: 15px;
+		color: var(--muted);
+	}
+	.hero.has-cover .meta {
+		color: rgb(255 255 255 / 0.85);
+	}
+	.project-link {
+		font-weight: 700;
+		color: var(--fg-soft);
+	}
+	.project-link:hover {
+		text-decoration: underline;
+	}
+	.hero.has-cover .project-link {
+		color: #fff;
+	}
+
+	/* Three columns: share rail · article · table of contents */
+	.layout {
+		display: grid;
+		grid-template-columns: 1fr minmax(0, 700px) 1fr;
+		column-gap: 56px;
+		padding: 72px var(--page-x) 0;
+	}
+	.rail {
+		justify-self: end;
+		position: sticky;
+		top: 140px;
+		align-self: start;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.rail-btn {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--fg-soft);
+		cursor: pointer;
+		transition: color 0.15s, background-color 0.15s;
+	}
+	.rail-btn[hidden] {
+		display: none;
+	}
+	.rail-btn:hover {
+		color: var(--fg-strong);
+		background: var(--hover-bg);
+	}
+	.rail-btn :global(svg) {
+		width: 18px;
+		height: 18px;
+	}
+	.body {
+		min-width: 0;
+	}
+	.toc-wrap {
+		position: sticky;
+		top: 140px;
+		align-self: start;
+		max-height: calc(100vh - 180px);
+		overflow-y: auto;
+	}
+	.toc {
+		width: 200px;
+	}
+	.toc ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.toc li {
+		margin-bottom: 10px;
+		font-size: 14px;
+		line-height: 1.5;
+	}
+	.toc li.d3 {
+		padding-left: 12px;
+	}
+	.toc a {
+		color: var(--muted);
+		transition: color 0.15s;
+	}
+	.toc a:hover {
+		color: var(--fg-strong);
+	}
+	.toc a.active {
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	/* Below the article */
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		list-style: none;
+		margin: 56px 0 0;
+		padding: 0;
+	}
+	.adjacent {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+		margin-top: 56px;
+	}
+	.adj {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 18px 20px;
+		border-radius: var(--radius);
+		border: 1px solid var(--border);
+		background: var(--surface);
+		transition: background-color 0.15s;
+	}
+	.adj:hover {
+		background: var(--hover-bg);
+	}
+	.adj.next {
+		text-align: right;
+	}
+	.label {
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.adj-title {
+		font-weight: 700;
+		color: var(--fg-strong);
+		line-height: 1.5;
+	}
+
+	.toast {
+		position: fixed;
+		left: 50%;
+		bottom: 40px;
+		transform: translateX(-50%);
+		padding: 12px 20px;
+		border-radius: 999px;
+		background: var(--fg-strong);
+		color: var(--bg);
+		font-size: 14px;
+		z-index: 100;
+	}
+	.toast[hidden] {
+		display: none;
+	}
+
+	@media (max-width: 1100px) {
+		.layout {
+			grid-template-columns: minmax(0, 700px);
+			justify-content: center;
+			padding-top: 48px;
+		}
+		.toc-wrap {
+			display: none;
+		}
+		.rail {
+			order: 2;
+			position: static;
+			justify-self: center;
+			flex-direction: row;
+			margin-top: 48px;
+		}
+	}
+	@media (max-width: 720px) {
+		.hero {
+			padding-top: 64px;
+		}
+		.hero.has-cover {
+			min-height: 360px;
+			padding-bottom: 40px;
+		}
+		.meta {
+			font-size: 14px;
+		}
+		.adjacent {
+			grid-template-columns: 1fr;
+		}
+		.adj.next {
+			text-align: left;
+		}
+	}
+</style>

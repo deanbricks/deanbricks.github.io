@@ -1,0 +1,33 @@
+---
+import { site } from '../lib/site';
+import Avatar from './Avatar.astro';
+import Icon, { type IconName } from './Icon.astro';
+
+const name = site.author || site.title;
+
+function iconFor(link: string): IconName {
+	if (link.includes('github.com')) return 'github';
+	if (link.startsWith('mailto:')) return 'mail';
+	return 'globe';
+}
+---
+
+<section class="profile">
+	<Avatar size={128} badge />
+	<h1 class="profile-name">{name}</h1>
+	{site.description && <p class="profile-bio">{site.description}</p>}
+	{
+		site.links.length > 0 && (
+			<ul class="profile-links">
+				{site.links.map((link) => (
+					<li>
+						<a href={link.url} aria-label={link.label} title={link.label} rel="me noopener" target="_blank">
+							<Icon name={iconFor(link.url)} size={16} />
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+	<slot />
+</section>

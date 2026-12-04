@@ -1,0 +1,33 @@
+---
+// "잔디": how much was written each day (posts, timeline entries and their
+// follow-ups), drawn in the browser so the last column is always today.
+import type { HeatmapData, WritingDays } from '../lib/heatmap-boot';
+import { getPosts, getTimeline, postUrl, url } from '../lib/site';
+
+const THREAD = /^>\s*\[!thread\][+-]?[ \t]*(\d{4}-\d{2}-\d{2})/gim;
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+const days: WritingDays = {};
+const links: Record<string, string> = {};
+const bump = (d: string, i: 0 | 1, link: string) => {
+	days[d] ??= [0, 0];
+	days[d][i]++;
+	if (i === 0 || !links[d]) links[d] = link;
+};
+const timeline = await getTimeline();
+for (const entry of [...timeline].reverse()) {
+	const link = url(`timeline/#tl-${entry.id}`);
+	bump(day(entry.data.date), 1, link);
+	for (const m of (entry.body ?? '').matchAll(THREAD)) bump(m[1], 1, link);
+}
+for (const post of [...(await getPosts())].reverse()) bump(day(post.data.date), 0, postUrl(post));
+
+const data: HeatmapData = { mode: 'writing', days, links };
+---
+
+<div class="activity" data-heatmap={JSON.stringify(data)} aria-label="날마다 쓴 글과 기록"></div>
+
+<script>
+	import { bootHeatmaps } from '../lib/heatmap-boot';
+	bootHeatmaps();
+</script>

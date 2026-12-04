@@ -1,0 +1,48 @@
+---
+// Monthly calendar of 일정 and 할일 from src/data/planner.json, with a
+// day time-block view. Drawn in the browser (today is the visitor's today).
+import { calendarItems, plannerEnabled } from '../lib/planner';
+import { getProjects, projectUrl } from '../lib/site';
+
+const projects = await getProjects();
+const badges = Object.fromEntries(
+	projects.map((p) => [p.data.key, { title: p.data.title, emoji: p.data.emoji, color: p.data.color, url: projectUrl(p) }]),
+);
+const known = new Set(Object.keys(badges));
+const items = calendarItems.map((i) => (i.project && !known.has(i.project) ? { ...i, project: undefined } : i));
+---
+
+{
+	plannerEnabled && (
+		<section class="calendar-section" aria-label="일정">
+			<h2 class="section-title">일정</h2>
+			<div class="calendar-root" data-calendar={JSON.stringify({ items, projects: badges })}>
+				<noscript>달력은 자바스크립트를 켜야 보여요.</noscript>
+			</div>
+		</section>
+	)
+}
+
+<script>
+	import type { CalItem } from '../lib/calendar-core';
+	import { type CalendarController, type ProjectBadge, renderCalendar } from '../lib/calendar-ui';
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-calendar]')) {
+		const data = JSON.parse(root.dataset.calendar ?? '{}') as {
+			items: CalItem[];
+			projects: Record<string, ProjectBadge & { url: string }>;
+		};
+		const small = matchMedia('(max-width: 720px)').matches;
+		let ctrl: CalendarController | null = null;
+		ctrl = renderCalendar(root, {
+			items: () => data.items,
+			project: (id) => data.projects[id],
+			maxLanes: small ? 2 : 3,
+			hourHeight: 44,
+			onOpenItem: (item, day) => {
+				if (ctrl?.view === 'month') ctrl.show('day', day);
+				else if (item.project && data.projects[item.project]) location.href = data.projects[item.project].url;
+			},
+		});
+	}
+</script>

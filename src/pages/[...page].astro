@@ -1,0 +1,71 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Activity from '../components/Activity.astro';
+import Calendar from '../components/Calendar.astro';
+import Pagination from '../components/Pagination.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostList from '../components/PostList.astro';
+import Profile from '../components/Profile.astro';
+import Timeline from '../components/Timeline.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts, getProjects, getTimeline, type Post, url } from '../lib/site';
+
+export const getStaticPaths = (async ({ paginate }) => {
+	const posts = await getPosts();
+	return paginate(posts, { pageSize: 10 });
+}) satisfies GetStaticPaths;
+
+interface Props {
+	page: Page<Post>;
+}
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+const timeline = first ? await getTimeline() : [];
+const allPosts = first ? await getPosts() : [];
+const projects = first ? await getProjects() : [];
+const active = projects.filter((p) => p.data.status === 'active').slice(0, 4);
+const counts = (key: string) => ({
+	posts: allPosts.filter((p) => p.data.project === key).length,
+	notes: timeline.filter((t) => t.data.project === key).length,
+});
+---
+
+<Base current="home" title={page.currentPage > 1 ? `${page.currentPage}페이지` : undefined}>
+	<div class="container">
+		{
+			first && (
+				<Profile>
+					<Activity />
+				</Profile>
+			)
+		}
+		{first && <Calendar />}
+		{
+			first && active.length > 0 && (
+				<section class="projects-section">
+					<div class="projects-head">
+						<h2 class="section-title">
+							진행 중인 프로젝트<span class="count">{active.length}</span>
+						</h2>
+						<a class="more-link" href={url('projects/')}>
+							전체 보기 →
+						</a>
+					</div>
+					<div class="project-grid">
+						{active.map((p) => (
+							<ProjectCard project={p} {...counts(p.data.key)} />
+						))}
+					</div>
+				</section>
+			)
+		}
+		{first && <Timeline entries={timeline} limit={5} showAllLink />}
+		<section class:list={['articles', { later: page.currentPage > 1 }]}>
+			<h2 class="section-title">글<span class="count">{page.total}</span></h2>
+			<div class="articles-list">
+				<PostList posts={page.data} />
+			</div>
+			<Pagination current={page.currentPage} last={page.lastPage} />
+		</section>
+	</div>
+</Base>

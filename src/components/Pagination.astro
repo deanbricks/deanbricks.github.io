@@ -1,0 +1,85 @@
+---
+import { url } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props {
+	current: number;
+	last: number;
+}
+const { current, last } = Astro.props;
+const hrefFor = (n: number) => (n === 1 ? url() : url(`${n}/`));
+
+// 1 … 4 5 [6] 7 8 … 20
+const pages: (number | '…')[] = [];
+for (let n = 1; n <= last; n++) {
+	if (n === 1 || n === last || Math.abs(n - current) <= 2) pages.push(n);
+	else if (pages[pages.length - 1] !== '…') pages.push('…');
+}
+---
+
+{
+	last > 1 && (
+		<nav class="pagination" aria-label="페이지">
+			{current > 1 ? (
+				<a class="step" href={hrefFor(current - 1)} aria-label="이전 페이지">
+					<Icon name="chevron-left" size={16} />
+				</a>
+			) : (
+				<span class="step disabled" aria-hidden="true">
+					<Icon name="chevron-left" size={16} />
+				</span>
+			)}
+			{pages.map((p) =>
+				p === '…' ? (
+					<span class="gap">…</span>
+				) : (
+					<a class:list={['num', { current: p === current }]} href={hrefFor(p)} aria-current={p === current ? 'page' : undefined}>
+						{p}
+					</a>
+				),
+			)}
+			{current < last ? (
+				<a class="step" href={hrefFor(current + 1)} aria-label="다음 페이지">
+					<Icon name="chevron-right" size={16} />
+				</a>
+			) : (
+				<span class="step disabled" aria-hidden="true">
+					<Icon name="chevron-right" size={16} />
+				</span>
+			)}
+		</nav>
+	)
+}
+
+<style>
+	.pagination {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 64px;
+	}
+	.num,
+	.step,
+	.gap {
+		display: inline-grid;
+		place-items: center;
+		min-width: 32px;
+		height: 32px;
+		padding: 0 6px;
+		border-radius: 999px;
+		font-size: 14px;
+		color: var(--fg-soft);
+	}
+	a:hover {
+		background: var(--hover-bg);
+		color: var(--fg-strong);
+	}
+	.num.current {
+		background: var(--muted-bg);
+		color: var(--fg-strong);
+		font-weight: 800;
+	}
+	.disabled {
+		opacity: 0.35;
+	}
+</style>

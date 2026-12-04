@@ -1,0 +1,95 @@
+---
+// In a post that belongs to a series: the series' posts in order.
+import { postUrl, type Series, seriesUrl } from '../lib/site';
+
+interface Props {
+	series: Series;
+	current: string;
+}
+const { series, current } = Astro.props;
+const index = series.posts.findIndex((p) => p.id === current);
+---
+
+<details class="series-box" open={series.posts.length <= 6}>
+	<summary>
+		<span class="label">시리즈</span>
+		<a class="name" href={seriesUrl(series.name)}>{series.name}</a>
+		<span class="pos">{index + 1} / {series.posts.length}</span>
+	</summary>
+	<ol>
+		{
+			series.posts.map((p, i) => (
+				<li class:list={{ current: p.id === current }}>
+					<span class="n">{i + 1}</span>
+					{p.id === current ? <span>{p.data.title}</span> : <a href={postUrl(p)}>{p.data.title}</a>}
+				</li>
+			))
+		}
+	</ol>
+</details>
+
+<style>
+	.series-box {
+		margin: 0 0 40px;
+		padding: 20px 24px;
+		border-radius: 16px;
+		background: var(--muted-bg);
+	}
+	summary {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	.label {
+		font-size: 13px;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.name {
+		flex: 1;
+		font-weight: 800;
+		color: var(--fg-strong);
+	}
+	.name:hover {
+		text-decoration: underline;
+	}
+	.pos {
+		font-size: 14px;
+		color: var(--muted);
+	}
+	ol {
+		list-style: none;
+		margin: 14px 0 0;
+		padding: 0;
+		display: grid;
+		gap: 6px;
+	}
+	li {
+		display: flex;
+		gap: 12px;
+		font-size: 15px;
+		color: var(--fg-soft);
+	}
+	li a:hover {
+		color: var(--fg-strong);
+		text-decoration: underline;
+	}
+	.n {
+		min-width: 18px;
+		text-align: right;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+	li.current {
+		color: var(--fg-strong);
+		font-weight: 700;
+	}
+	li.current .n {
+		color: var(--accent);
+	}
+</style>

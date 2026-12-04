@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import { avatarBadge, avatarMark } from '../lib/brand';
+
+interface Props {
+	size: number;
+	/** Show the emoji badge on a photo (profile only). */
+	badge?: boolean;
+	class?: string;
+}
+const { size, badge = false, class: className } = Astro.props;
+const mark = avatarMark();
+const badgeEmoji = badge ? avatarBadge() : undefined;
+---
+
+<span class:list={['avatar', className]} style={`--size:${size}px`}>
+	<span class:list={['avatar-face', mark.kind]}>
+		{mark.kind === 'image' && <Image src={mark.src} width={Math.min(size * 2, 512)} alt="" loading="eager" />}
+		{mark.kind === 'url' && <img src={mark.src} width={size} height={size} alt="" />}
+		{mark.kind === 'emoji' && <span class="avatar-glyph">{mark.emoji}</span>}
+		{mark.kind === 'initial' && <span class="avatar-glyph is-letter">{mark.letter}</span>}
+	</span>
+	{badgeEmoji && <span class="avatar-badge" aria-hidden="true">{badgeEmoji}</span>}
+</span>

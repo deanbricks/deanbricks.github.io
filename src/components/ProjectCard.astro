@@ -1,0 +1,48 @@
+---
+import type { CheckDays, HeatmapData } from '../lib/heatmap-boot';
+import { calendarItems, projectChecks } from '../lib/planner';
+import { currentProgress, PROJECT_STATUS, projectItems } from '../lib/project-core';
+import { dotDate, type Project, projectUrl } from '../lib/site';
+import ProgressBar from './ProgressBar.astro';
+
+interface Props {
+	project: Project;
+	/** Extra counts shown at the bottom (articles, timeline entries). */
+	posts?: number;
+	notes?: number;
+}
+const { project, posts = 0, notes = 0 } = Astro.props;
+const { key, title, emoji, status, description, start, due } = project.data;
+const checks = projectChecks[key];
+const progress = currentProgress(checks);
+const { todo, done } = projectItems(calendarItems, key);
+const days: CheckDays = Object.fromEntries(Object.entries(checks ?? {}).map(([d, c]) => [d, [c.a, c.p]]));
+const heat: HeatmapData = { mode: 'check', days, weeks: 18, compact: true };
+const meta = [
+	todo.length || done.length ? `할일 ${todo.length} · 한 일 ${done.length}` : '',
+	posts ? `글 ${posts}` : '',
+	notes ? `기록 ${notes}` : '',
+	start || due ? `${start ? dotDate(start) : ''} ~ ${due ? dotDate(due) : ''}` : '',
+].filter(Boolean);
+---
+
+<a class="pcard" href={projectUrl(project)}>
+	<div class="pcard-top">
+		<span class="pcard-emoji" aria-hidden="true">{emoji || '📁'}</span>
+		<span class:list={['pstatus', status]}>{PROJECT_STATUS[status]}</span>
+	</div>
+	<h3 class="pcard-title">{title}</h3>
+	{description && <p class="pcard-desc">{description}</p>}
+	<div class="pcard-prog">
+		<span>진척도</span>
+		<b>{progress}%</b>
+	</div>
+	<ProgressBar value={progress} />
+	<div class="pcard-mini" data-heatmap={JSON.stringify(heat)} aria-label="최근 달성도"></div>
+	{meta.length > 0 && <p class="pcard-meta">{meta.join(' · ')}</p>}
+</a>
+
+<script>
+	import { bootHeatmaps } from '../lib/heatmap-boot';
+	bootHeatmaps();
+</script>

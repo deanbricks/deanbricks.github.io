@@ -1,0 +1,20 @@
+---
+import Timeline from '../components/Timeline.astro';
+import Base from '../layouts/Base.astro';
+import { getTimeline } from '../lib/site';
+
+const entries = await getTimeline();
+---
+
+<Base current="timeline" title="타임라인" description="짧은 기록과 이어쓰기">
+	<div class="container page">
+		{entries.length === 0 ? <p class="empty">아직 타임라인 기록이 없어요.</p> : <Timeline entries={entries} limit={0} />}
+	</div>
+</Base>
+
+<style>
+	.page {
+		max-width: calc(1049px + var(--page-x) * 2);
+		padding-top: 80px;
+	}
+</style>

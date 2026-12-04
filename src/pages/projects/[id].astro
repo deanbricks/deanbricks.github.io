@@ -1,0 +1,264 @@
+---
+import { render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import PostList from '../../components/PostList.astro';
+import ProgressBar from '../../components/ProgressBar.astro';
+import Timeline from '../../components/Timeline.astro';
+import Base from '../../layouts/Base.astro';
+import { type CalItem, fromMinutes, koreanDay, timeRange } from '../../lib/calendar-core';
+import type { CheckDays, HeatmapData } from '../../lib/heatmap-boot';
+import { calendarItems, projectChecks } from '../../lib/planner';
+import { averageAchievement, checkList, currentProgress, PROJECT_STATUS, projectItems } from '../../lib/project-core';
+import {
+	dotDate,
+	getPosts,
+	getProjects,
+	getSeries,
+	getTimeline,
+	type Project,
+	postUrl,
+	seriesUrl,
+	tagUrl,
+} from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+	const projects = await getProjects();
+	return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	project: Project;
+}
+const { project } = Astro.props;
+const { key, title, emoji, status, description, start, due, tags } = project.data;
+const { Content } = await render(project);
+const hasBody = Boolean(project.body?.trim());
+
+const checks = projectChecks[key];
+const log = checkList(checks);
+const progress = currentProgress(checks);
+const latest = log[0];
+const avg = latest ? averageAchievement(checks, latest[0], 30) : null;
+const days: CheckDays = Object.fromEntries(log.map(([d, c]) => [d, [c.a, c.p, c.memo]]));
+const heat: HeatmapData = { mode: 'check', days, anchors: true };
+
+const { todo, done, events } = projectItems(calendarItems, key);
+const posts = (await getPosts()).filter((p) => p.data.project === key);
+const series = (await getSeries()).filter((s) => s.projects.includes(key));
+const timeline = (await getTimeline()).filter((t) => t.data.project === key);
+
+const when = (i: CalItem) => {
+	const r = timeRange(i);
+	const span = i.endDate ? `${koreanDay(i.date)} – ${koreanDay(i.endDate)}` : koreanDay(i.date);
+	return r ? `${span} ${fromMinutes(r.start)}–${fromMinutes(r.end)}` : span;
+};
+const LOG_PREVIEW = 14;
+---
+
+<Base current="projects" title={title} description={description || `${title} 프로젝트`}>
+	<article class="container pp">
+		<header class="pp-head">
+			<span class="pp-emoji" aria-hidden="true">{emoji || '📁'}</span>
+			<div>
+				<p class="pp-eyebrow">
+					<span class:list={['pstatus', status]}>{PROJECT_STATUS[status]}</span>
+					{(start || due) && <span>{start ? dotDate(start) : ''} ~ {due ? dotDate(due) : ''}</span>}
+				</p>
+				<h1 class="pp-title">{title}</h1>
+				{description && <p class="pp-desc">{description}</p>}
+				{
+					tags.length > 0 && (
+						<p class="pp-tags">
+							{tags.map((t) => (
+								<a class="chip" href={tagUrl(t)}>
+									#{t}
+								</a>
+							))}
+						</p>
+					)
+				}
+			</div>
+		</header>
+
+		<section class="pp-card">
+			<div class="pp-row">
+				<h2>진척도</h2>
+				<b class="pp-pct">{progress}%</b>
+			</div>
+			<ProgressBar value={progress} size="lg" />
+			<dl class="pp-stats">
+				<div>
+					<dt>마지막 체크</dt>
+					<dd>{latest ? koreanDay(latest[0]) : '아직 없음'}</dd>
+				</div>
+				<div>
+					<dt>체크한 날</dt>
+					<dd>{log.length}일</dd>
+				</div>
+				<div>
+					<dt>평균 달성도 (최근 30일)</dt>
+					<dd>{avg === null ? '–' : `${avg}%`}</dd>
+				</div>
+				<div>
+					<dt>할일 / 한 일</dt>
+					<dd>
+						{todo.length} / {done.length}
+					</dd>
+				</div>
+			</dl>
+		</section>
+
+		<section class="pp-block">
+			<h2 class="section-title">일간 달성도</h2>
+			<div class="pp-heat" data-heatmap={JSON.stringify(heat)}></div>
+		</section>
+
+		{
+			hasBody && (
+				<section class="pp-block prose">
+					<Content />
+				</section>
+			)
+		}
+
+		<div class="pp-two">
+			<section class="pp-block">
+				<h2 class="section-title">
+					할일<span class="count">{todo.length}</span>
+				</h2>
+				{todo.length === 0 ? (
+					<p class="pp-none">남은 할일이 없어요.</p>
+				) : (
+					<ul class="pp-items">
+						{todo.map((i) => (
+							<li>
+								<span class="pp-check" aria-hidden="true" />
+								<span class="pp-t">{i.title}</span>
+								<span class="pp-d">{when(i)}</span>
+							</li>
+						))}
+					</ul>
+				)}
+			</section>
+			<section class="pp-block">
+				<h2 class="section-title">
+					한 일<span class="count">{done.length}</span>
+				</h2>
+				{done.length === 0 ? (
+					<p class="pp-none">아직 끝낸 할일이 없어요.</p>
+				) : (
+					<ul class="pp-items">
+						{done.map((i) => (
+							<li class="is-done">
+								<span class="pp-check" aria-hidden="true" />
+								<span class="pp-t">{i.title}</span>
+								<span class="pp-d">{koreanDay(i.doneOn ?? i.date)}</span>
+							</li>
+						))}
+					</ul>
+				)}
+			</section>
+		</div>
+
+		{
+			events.length > 0 && (
+				<section class="pp-block">
+					<h2 class="section-title">
+						일정<span class="count">{events.length}</span>
+					</h2>
+					<ul class="pp-items">
+						{events.map((i) => (
+							<li class="is-event">
+								<span class="pp-dot" aria-hidden="true" />
+								<span class="pp-t">{i.title}</span>
+								<span class="pp-d">{when(i)}</span>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		{
+			series.length > 0 && (
+				<section class="pp-block">
+					<h2 class="section-title">
+						시리즈<span class="count">{series.length}</span>
+					</h2>
+					<ul class="pp-series">
+						{series.map((s) => (
+							<li>
+								<a href={seriesUrl(s.name)}>
+									<b>{s.name}</b>
+									<span>{s.posts.length}편</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		{
+			posts.length > 0 && (
+				<section class="pp-block">
+					<h2 class="section-title">
+						글<span class="count">{posts.length}</span>
+					</h2>
+					<div class="pp-list">
+						<PostList posts={posts} />
+					</div>
+				</section>
+			)
+		}
+
+		{timeline.length > 0 && <Timeline entries={timeline} limit={5} title="기록" />}
+
+		{
+			log.length > 0 && (
+				<section class="pp-block">
+					<h2 class="section-title">
+						체크 기록<span class="count">{log.length}</span>
+					</h2>
+					<ol class="pp-log">
+						{log.map(([d, c], i) => (
+							<li id={`check-${d}`} hidden={i >= LOG_PREVIEW}>
+								<time datetime={d}>{koreanDay(d)}</time>
+								<span class="pp-bar" style={`--a: ${c.a}%`} title={`달성도 ${c.a}%`} />
+								<span class="pp-a">{c.a}%</span>
+								<span class="pp-p">진척도 {c.p}%</span>
+								{c.memo && <span class="pp-memo">{c.memo}</span>}
+							</li>
+						))}
+					</ol>
+					{log.length > LOG_PREVIEW && (
+						<button class="pp-more" type="button" data-log-more>
+							전체 보기
+						</button>
+					)}
+				</section>
+			)
+		}
+	</article>
+</Base>
+
+<script>
+	import { bootHeatmaps } from '../../lib/heatmap-boot';
+	bootHeatmaps();
+	const reveal = () => {
+		const id = decodeURIComponent(location.hash.slice(1));
+		const el = id.startsWith('check-') ? document.getElementById(id) : null;
+		if (el?.hidden) {
+			for (const li of document.querySelectorAll<HTMLElement>('.pp-log li')) li.hidden = false;
+			document.querySelector('[data-log-more]')?.remove();
+		}
+		el?.classList.add('flash');
+		el?.scrollIntoView({ block: 'center' });
+	};
+	addEventListener('hashchange', reveal);
+	reveal();
+	document.querySelector('[data-log-more]')?.addEventListener('click', (e) => {
+		for (const li of document.querySelectorAll<HTMLElement>('.pp-log li')) li.hidden = false;
+		(e.currentTarget as HTMLElement).remove();
+	});
+</script>

@@ -1,0 +1,203 @@
+/* ------------------------------------------------------------------------
+ * Typeface: NanumSquare Neo (Naver, SIL OFL 1.1), served from Naver's CDN.
+ * One family name with real weights, so font-weight works as usual.
+ * --------------------------------------------------------------------- */
+@font-face {
+	font-family: 'NanumSquare Neo';
+	font-weight: 300;
+	font-display: swap;
+	src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-aLt.woff) format('woff');
+}
+@font-face {
+	font-family: 'NanumSquare Neo';
+	font-weight: 400;
+	font-display: swap;
+	src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-bRg.woff) format('woff');
+}
+@font-face {
+	font-family: 'NanumSquare Neo';
+	font-weight: 700;
+	font-display: swap;
+	src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-cBd.woff) format('woff');
+}
+@font-face {
+	font-family: 'NanumSquare Neo';
+	font-weight: 800;
+	font-display: swap;
+	src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-dEb.woff) format('woff');
+}
+@font-face {
+	font-family: 'NanumSquare Neo';
+	font-weight: 900;
+	font-display: swap;
+	src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeoTTF-eHv.woff) format('woff');
+}
+
+/* ------------------------------------------------------------------------
+ * Color tokens, after Dotflowy's default theme: a grayscale base and one
+ * solid blue accent used sparingly (counts, links, the active item).
+ * --------------------------------------------------------------------- */
+:root {
+	color-scheme: light;
+	--bg: oklch(0.98 0 0);
+	--surface: oklch(0.99 0 0);
+	--fg: oklch(0.27 0 0);
+	--fg-strong: oklch(0.205 0 0);
+	--fg-soft: oklch(0.45 0 0);
+	--muted: oklch(0.55 0 0);
+	--muted-bg: oklch(0.97 0 0);
+	--hover-bg: oklch(0.955 0 0);
+	--border: oklch(0.922 0 0);
+	--accent: oklch(0.58 0.13 250);
+	--on-accent: oklch(0.985 0 0);
+	--radius: 0.625rem;
+
+	--hue-red: oklch(0.64 0.2 25);
+	--hue-orange: oklch(0.7 0.17 55);
+	--hue-yellow: oklch(0.82 0.16 90);
+	--hue-green: oklch(0.68 0.17 150);
+	--hue-teal: oklch(0.68 0.12 195);
+	--hue-blue: oklch(0.62 0.18 255);
+	--hue-purple: oklch(0.62 0.2 310);
+	--ink-l: 0.42;
+
+	--font-sans: 'NanumSquare Neo', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
+		system-ui, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'NanumSquare Neo', monospace;
+
+	--header-h: 60px;
+	--page-x: 40px;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--bg: oklch(0.205 0 0);
+	--surface: oklch(0.25 0 0);
+	--fg: oklch(0.92 0 0);
+	--fg-strong: oklch(0.985 0 0);
+	--fg-soft: oklch(0.8 0 0);
+	--muted: oklch(0.708 0 0);
+	--muted-bg: oklch(0.269 0 0);
+	--hover-bg: oklch(0.25 0 0);
+	--border: oklch(1 0 0 / 10%);
+	--accent: oklch(0.72 0.13 250);
+	--on-accent: oklch(0.205 0 0);
+	--ink-l: 0.85;
+}
+
+@media (max-width: 720px) {
+	:root {
+		--page-x: 20px;
+	}
+}
+
+/* ------------------------------------------------------------------------
+ * Base
+ * --------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--header-h) + 24px);
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--bg);
+	color: var(--fg);
+	font-family: var(--font-sans);
+	font-size: 16px;
+	line-height: 1.6;
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+main {
+	flex: 1;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+img,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.container {
+	width: 100%;
+	max-width: calc(1140px + var(--page-x) * 2);
+	margin: 0 auto;
+	padding: 0 var(--page-x);
+}
+
+.icon-button {
+	display: inline-grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--fg-soft);
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s;
+}
+.icon-button:hover {
+	background: var(--hover-bg);
+	color: var(--fg-strong);
+}
+.icon-button svg {
+	width: 20px;
+	height: 20px;
+}
+
+.empty {
+	padding: 80px 0;
+	text-align: center;
+	color: var(--muted);
+}
+
+/* Code blocks in dark mode (Shiki dual themes). */
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+	color: var(--shiki-dark) !important;
+	font-style: var(--shiki-dark-font-style) !important;
+	font-weight: var(--shiki-dark-font-weight) !important;
+	text-decoration: var(--shiki-dark-text-decoration) !important;
+}

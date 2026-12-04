@@ -1,0 +1,16 @@
+{
+  "title": "내 블로그",
+  "description": "옵시디언에서 쓰고 GitHub Pages로 발행하는 블로그",
+  "author": "",
+  "avatar": {
+    "image": "",
+    "emoji": "🌱"
+  },
+  "links": [],
+  "giscus": {
+    "repo": "",
+    "repoId": "",
+    "category": "",
+    "categoryId": ""
+  }
+}

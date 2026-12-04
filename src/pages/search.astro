@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Base current="search" title="검색">
+	<link slot="head" rel="stylesheet" href={url('pagefind/pagefind-ui.css')} />
+	<div class="container page">
+		<h1 class="section-title">검색</h1>
+		<div id="search" data-base={base}></div>
+		<noscript><p class="empty">검색하려면 JavaScript가 필요해요.</p></noscript>
+	</div>
+	<script is:inline src={url('pagefind/pagefind-ui.js')}></script>
+	<script is:inline>
+		(() => {
+			const el = document.getElementById('search');
+			if (typeof PagefindUI === 'undefined') {
+				el.innerHTML = '<p class="empty">검색 색인은 빌드(npm run build) 후에 만들어져요.</p>';
+				return;
+			}
+			new PagefindUI({
+				element: '#search',
+				baseUrl: el.dataset.base,
+				showSubResults: true,
+				showImages: false,
+				resetStyles: false,
+				autofocus: true,
+				translations: {
+					placeholder: '검색어를 입력하세요',
+					clear_search: '지우기',
+					load_more: '결과 더 보기',
+					search_label: '이 사이트 검색',
+					zero_results: '[SEARCH_TERM]에 대한 결과가 없어요',
+					many_results: '[SEARCH_TERM] 검색 결과 [COUNT]개',
+					one_result: '[SEARCH_TERM] 검색 결과 [COUNT]개',
+					searching: '[SEARCH_TERM] 검색 중…',
+				},
+			});
+			const q = new URLSearchParams(location.search).get('q');
+			if (q) {
+				const input = el.querySelector('input');
+				if (input) {
+					input.value = q;
+					input.dispatchEvent(new Event('input'));
+				}
+			}
+		})();
+	</script>
+</Base>
+
+<style>
+	.page {
+		max-width: calc(760px + var(--page-x) * 2);
+		padding-top: 80px;
+	}
+	#search {
+		margin-top: 28px;
+		--pagefind-ui-scale: 0.9;
+		--pagefind-ui-primary: var(--accent);
+		--pagefind-ui-text: var(--fg);
+		--pagefind-ui-background: var(--surface);
+		--pagefind-ui-border: var(--border);
+		--pagefind-ui-tag: var(--muted-bg);
+		--pagefind-ui-border-width: 1px;
+		--pagefind-ui-border-radius: 12px;
+		--pagefind-ui-font: var(--font-sans);
+	}
+	#search :global(.pagefind-ui__result-link) {
+		color: var(--fg-strong);
+	}
+	#search :global(mark) {
+		background: color-mix(in oklab, var(--hue-yellow) 38%, transparent);
+		color: inherit;
+	}
+</style>

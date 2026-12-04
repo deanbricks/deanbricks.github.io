@@ -1,0 +1,120 @@
+---
+import { render } from 'astro:content';
+import { formatDateTime, getProjects, projectUrl, type TimelineEntry, tagUrl, url } from '../lib/site';
+
+interface Props {
+	/** Newest first. */
+	entries: TimelineEntry[];
+	/** How many to show before "더 보기" (0 = all). */
+	limit?: number;
+	/** Heading level text and a link to the full page. */
+	title?: string;
+	showAllLink?: boolean;
+}
+const { entries, limit = 5, title = '타임라인', showAllLink = false } = Astro.props;
+const items = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+const projects = new Map((await getProjects()).map((p) => [p.data.key, p]));
+---
+
+{
+	entries.length > 0 && (
+		<section class="tl" data-timeline data-limit={limit}>
+			<div class="tl-head">
+				<h2 class="section-title">
+					{title}
+					<span class="count">{entries.length}</span>
+				</h2>
+				<div class="tl-sort" role="group" aria-label="정렬">
+					<button type="button" data-order="desc" aria-pressed="true">
+						최신순
+					</button>
+					<button type="button" data-order="asc" aria-pressed="false">
+						오래된순
+					</button>
+				</div>
+			</div>
+
+			<ol class="tl-list">
+				{items.map(({ entry, Content }, i) => (
+					<li class="tl-item" id={`tl-${entry.id}`} hidden={limit > 0 && i >= limit}>
+						<span class:list={['tl-marker', { dot: !entry.data.emoji }]} aria-hidden="true">
+							{entry.data.emoji}
+						</span>
+						<article class="tl-card">
+							<header class="tl-meta">
+								<a class="tl-time" href={url(`timeline/#tl-${entry.id}`)}>
+									<time datetime={entry.data.date.toISOString()}>{formatDateTime(entry.data.date)}</time>
+								</a>
+								{entry.data.project && projects.get(entry.data.project) && (
+									<a class="tl-project" href={projectUrl(projects.get(entry.data.project)!)}>
+										{projects.get(entry.data.project)!.data.emoji} {projects.get(entry.data.project)!.data.title}
+									</a>
+								)}
+								{entry.data.tags.map((tag) => (
+									<a class="tl-tag" href={tagUrl(tag)}>
+										#{tag}
+									</a>
+								))}
+							</header>
+							<div class="prose tl-body">
+								<Content />
+							</div>
+						</article>
+					</li>
+				))}
+			</ol>
+
+			<div class="tl-foot">
+				{limit > 0 && entries.length > limit && (
+					<button class="tl-more" type="button" data-more>
+						더 보기
+					</button>
+				)}
+				{showAllLink && (
+					<a class="tl-all" href={url('timeline/')}>
+						타임라인 전체 보기 →
+					</a>
+				)}
+			</div>
+		</section>
+	)
+}
+
+<script is:inline>
+	(() => {
+		for (const root of document.querySelectorAll('[data-timeline]')) {
+			const list = root.querySelector('.tl-list');
+			const limit = Number(root.dataset.limit) || 0;
+			const more = root.querySelector('[data-more]');
+			let shown = limit;
+			const apply = () => {
+				const items = [...list.children];
+				items.forEach((li, i) => (li.hidden = limit > 0 && i >= shown));
+				if (more) more.hidden = limit === 0 || shown >= items.length;
+			};
+			root.querySelectorAll('[data-order]').forEach((button) => {
+				button.addEventListener('click', () => {
+					const pressed = button.getAttribute('aria-pressed') === 'true';
+					if (pressed) return;
+					root.querySelectorAll('[data-order]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+					[...list.children].reverse().forEach((li) => list.appendChild(li));
+					shown = limit;
+					apply();
+				});
+			});
+			more?.addEventListener('click', () => {
+				shown += 10;
+				apply();
+			});
+			// Opening /timeline/#tl-... shows that entry even if it was folded.
+			if (location.hash.startsWith('#tl-')) {
+				const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+				if (target?.hidden) {
+					shown = [...list.children].indexOf(target) + 1;
+					apply();
+					target.scrollIntoView();
+				}
+			}
+		}
+	})();
+</script>

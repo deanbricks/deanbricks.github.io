@@ -1,0 +1,308 @@
+/* ------------------------------------------------------------------------
+ * Article body (Markdown rendered from Obsidian). Also used by the Obsidian
+ * plugin for the preview in its 글쓰기 view (scoped there by the build).
+ * --------------------------------------------------------------------- */
+.prose {
+	font-size: 17px;
+	line-height: 1.75;
+	color: var(--fg);
+}
+.prose > :first-child {
+	margin-top: 0;
+}
+.prose p {
+	margin: 24px 0 8px;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+	color: var(--fg-strong);
+	font-weight: 800;
+	line-height: 1.45;
+	margin: 56px 0 4px;
+}
+.prose h1 {
+	font-size: 30px;
+}
+.prose h2 {
+	font-size: 26px;
+}
+.prose h3 {
+	font-size: 22px;
+	margin-top: 40px;
+}
+.prose h4 {
+	font-size: 19px;
+	margin-top: 32px;
+}
+.prose a {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+.prose strong {
+	font-weight: 800;
+	color: var(--fg-strong);
+}
+.prose ul,
+.prose ol {
+	margin: 16px 0;
+	padding-left: 1.4em;
+}
+.prose li {
+	margin: 6px 0;
+}
+.prose li > p {
+	margin: 0;
+}
+.prose li::marker {
+	color: var(--muted);
+}
+.prose ul.contains-task-list {
+	list-style: none;
+	padding-left: 0.2em;
+}
+.prose .task-list-item input {
+	margin: 0 8px 0 0;
+	accent-color: var(--accent);
+	transform: translateY(1px);
+}
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--border);
+	margin: 48px 0;
+}
+.prose img,
+.prose video {
+	display: block;
+	margin: 32px auto;
+	border-radius: 16px;
+}
+.prose audio {
+	display: block;
+	width: 100%;
+	margin: 24px 0;
+}
+.prose blockquote {
+	margin: 24px 0;
+	padding: 2px 0 2px 20px;
+	border-left: 3px solid var(--border);
+	color: var(--fg-soft);
+}
+.prose blockquote p {
+	margin: 8px 0;
+}
+.prose mark {
+	background: color-mix(in oklab, var(--hue-yellow) 38%, transparent);
+	color: inherit;
+	padding: 0 2px;
+	border-radius: 3px;
+}
+.prose :not(pre) > code {
+	font-family: var(--font-mono);
+	font-size: 0.86em;
+	padding: 2px 6px;
+	border-radius: 6px;
+	background: var(--muted-bg);
+	color: var(--fg-strong);
+}
+.prose pre {
+	margin: 24px 0;
+	padding: 20px 22px;
+	border-radius: var(--radius);
+	border: 1px solid var(--border);
+	background-color: var(--surface) !important;
+	overflow-x: auto;
+	font-size: 14px;
+	line-height: 1.65;
+}
+.prose pre code {
+	font-family: var(--font-mono);
+}
+.prose table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	margin: 24px 0;
+	border-collapse: collapse;
+	font-size: 15px;
+}
+.prose th,
+.prose td {
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--border);
+	text-align: left;
+}
+.prose th {
+	color: var(--fg-strong);
+	font-weight: 800;
+	background: var(--muted-bg);
+}
+.prose .footnotes {
+	margin-top: 56px;
+	font-size: 15px;
+	color: var(--fg-soft);
+}
+.prose .footnotes h2 {
+	font-size: 17px;
+	margin-top: 0;
+}
+.prose h2 a,
+.prose h3 a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* Callouts: Dotflowy hue palette, tinted surface, ink-colored title. */
+.prose .callout {
+	--c: var(--hue-blue);
+	margin: 24px 0;
+	padding: 16px 20px;
+	border-radius: var(--radius);
+	background: color-mix(in oklab, var(--c) 10%, var(--bg));
+	border: 1px solid color-mix(in oklab, var(--c) 22%, var(--bg));
+}
+.prose .callout[data-callout='abstract'] {
+	--c: var(--hue-teal);
+}
+.prose .callout[data-callout='tip'],
+.prose .callout[data-callout='success'] {
+	--c: var(--hue-green);
+}
+.prose .callout[data-callout='question'] {
+	--c: var(--hue-yellow);
+}
+.prose .callout[data-callout='warning'] {
+	--c: var(--hue-orange);
+}
+.prose .callout[data-callout='danger'] {
+	--c: var(--hue-red);
+}
+.prose .callout[data-callout='example'] {
+	--c: var(--hue-purple);
+}
+.prose .callout[data-callout='quote'] {
+	--c: var(--muted);
+}
+.prose .callout-title {
+	font-weight: 800;
+	color: oklch(from var(--c) var(--ink-l) c h);
+	list-style: none;
+}
+.prose details.callout > summary {
+	cursor: pointer;
+}
+.prose details.callout > summary::-webkit-details-marker {
+	display: none;
+}
+.prose details.callout > summary::after {
+	content: '›';
+	display: inline-block;
+	margin-left: 8px;
+	transition: transform 0.15s;
+}
+.prose details.callout[open] > summary::after {
+	transform: rotate(90deg);
+}
+.prose .callout-body {
+	margin-top: 6px;
+}
+.prose .callout-body > :first-child {
+	margin-top: 0;
+}
+.prose .callout-body > :last-child {
+	margin-bottom: 0;
+}
+.prose .callout-body p {
+	margin: 8px 0;
+}
+
+/* Photos placed on consecutive lines form a grid (square crops line up). */
+.prose p:has(> img + img) {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 8px;
+	margin: 32px 0;
+}
+.prose p:has(> img + img + img) {
+	grid-template-columns: repeat(3, 1fr);
+}
+.prose p:has(> img + img) > img {
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	aspect-ratio: 1;
+	object-fit: cover;
+	border-radius: 12px;
+}
+@media (max-width: 720px) {
+	.prose p:has(> img + img + img) {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+/* YouTube: an optimized thumbnail until the reader presses play. */
+.prose .yt {
+	margin: 32px 0;
+}
+.prose .yt-poster,
+.prose .yt iframe {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	border-radius: 16px;
+	overflow: hidden;
+	background: #000;
+}
+.prose .yt.yt-shorts .yt-poster,
+.prose .yt.yt-shorts iframe {
+	max-width: 360px;
+	margin: 0 auto;
+	aspect-ratio: 9 / 16;
+}
+.prose .yt-poster img {
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+	transition: transform 0.3s ease, filter 0.3s ease;
+}
+.prose .yt-poster:hover img {
+	transform: scale(1.02);
+	filter: brightness(0.9);
+}
+.prose .yt-play {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 68px;
+	height: 48px;
+	transform: translate(-50%, -50%);
+	border-radius: 14px;
+	background: rgb(0 0 0 / 0.72);
+	transition: background-color 0.2s;
+}
+.prose .yt-play::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-35%, -50%);
+	border-style: solid;
+	border-width: 10px 0 10px 17px;
+	border-color: transparent transparent transparent #fff;
+}
+.prose .yt-poster:hover .yt-play {
+	background: #ff0033;
+}
+.prose .yt figcaption {
+	margin-top: 10px;
+	font-size: 14px;
+	color: var(--muted);
+	text-align: center;
+}

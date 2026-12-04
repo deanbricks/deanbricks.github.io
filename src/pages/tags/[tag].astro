@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PostList from '../../components/PostList.astro';
+import Timeline from '../../components/Timeline.astro';
+import Base from '../../layouts/Base.astro';
+import { collectTags, getPosts, getTimeline, type Post, type TimelineEntry, tagSlug, url } from '../../lib/site';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	const timeline = await getTimeline();
+	const has = (slug: string) => (item: { data: { tags: string[] } }) => item.data.tags.some((x) => tagSlug(x) === slug);
+	return collectTags([...posts, ...timeline]).map((t) => ({
+		params: { tag: t.slug },
+		props: { tag: t.tag, posts: posts.filter(has(t.slug)), entries: timeline.filter(has(t.slug)) },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	tag: string;
+	posts: Post[];
+	entries: TimelineEntry[];
+}
+const { tag, posts, entries } = Astro.props;
+const total = posts.length + entries.length;
+---
+
+<Base current="tags" title={`#${tag}`} description={`#${tag} 태그가 붙은 글 ${total}개`}>
+	<div class="container page">
+		<a class="back" href={url('tags/')}>← 모든 태그</a>
+		<h1 class="section-title">#{tag}<span class="count">{total}</span></h1>
+		{
+			posts.length > 0 && (
+				<div class="list">
+					<PostList posts={posts} />
+				</div>
+			)
+		}
+		{
+			entries.length > 0 && (
+				<div class="timeline">
+					<Timeline entries={entries} limit={0} title="타임라인" />
+				</div>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.page {
+		max-width: calc(1049px + var(--page-x) * 2);
+		padding-top: 64px;
+	}
+	.back {
+		display: inline-block;
+		margin-bottom: 16px;
+		font-size: 15px;
+		color: var(--muted);
+	}
+	.back:hover {
+		color: var(--fg-strong);
+	}
+	.list {
+		margin-top: 28px;
+	}
+	.timeline {
+		margin-top: 80px;
+	}
+</style>

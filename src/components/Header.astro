@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import { site, url } from '../lib/site';
+import Avatar from './Avatar.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+	current?: 'home' | 'timeline' | 'tags' | 'search' | 'post' | 'projects' | 'series';
+}
+const { current } = Astro.props;
+const hasProjects = (await getCollection('projects')).length > 0;
+const hasSeries = (await getCollection('posts')).some((p) => p.data.series?.trim());
+---
+
+<header class="site-header">
+	<div class="inner">
+		<a class="brand" href={url()}>
+			<Avatar size={28} />
+			<span class="brand-name">{site.title}</span>
+		</a>
+		<nav aria-label="사이트">
+			<div class="links">
+				<a class:list={['nav-link', { active: current === 'home' }]} href={url()}>글</a>
+				{hasSeries && <a class:list={['nav-link', { active: current === 'series' }]} href={url('series/')}>시리즈</a>}
+				{hasProjects && <a class:list={['nav-link', { active: current === 'projects' }]} href={url('projects/')}>프로젝트</a>}
+				<a class:list={['nav-link', { active: current === 'timeline' }]} href={url('timeline/')}>타임라인</a>
+				<a class:list={['nav-link', { active: current === 'tags' }]} href={url('tags/')}>태그</a>
+			</div>
+			<a class="icon-button" href={url('search/')} aria-label="검색" title="검색">
+				<Icon name="search" />
+			</a>
+			<button class="icon-button" type="button" data-theme-toggle aria-label="라이트/다크 모드 전환" title="테마 전환">
+				<Icon name="sun" class="icon-sun" />
+				<Icon name="moon" class="icon-moon" />
+			</button>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		height: var(--header-h);
+		background: color-mix(in oklab, var(--bg) 88%, transparent);
+		backdrop-filter: saturate(180%) blur(12px);
+		-webkit-backdrop-filter: saturate(180%) blur(12px);
+		border-bottom: 1px solid transparent;
+		transition: border-color 0.2s;
+	}
+	:global(html[data-scrolled]) .site-header {
+		border-bottom-color: var(--border);
+	}
+	.inner {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 var(--page-x);
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+		font-size: 18px;
+		font-weight: 900;
+		letter-spacing: -0.01em;
+		color: var(--fg-strong);
+	}
+	.brand-name {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+	}
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		min-width: 0;
+	}
+	.nav-link {
+		padding: 8px 12px;
+		border-radius: 8px;
+		font-size: 15px;
+		color: var(--fg);
+		transition: background-color 0.15s, color 0.15s;
+	}
+	.nav-link:hover {
+		background: var(--hover-bg);
+		color: var(--fg-strong);
+	}
+	.nav-link.active {
+		font-weight: 700;
+		color: var(--fg-strong);
+	}
+	nav :global(.icon-moon) {
+		display: none;
+	}
+	:global(html[data-theme='dark']) nav :global(.icon-sun) {
+		display: none;
+	}
+	:global(html[data-theme='dark']) nav :global(.icon-moon) {
+		display: block;
+	}
+	@media (max-width: 720px) {
+		.inner {
+			gap: 8px;
+		}
+		.brand-name {
+			display: none;
+		}
+		.links {
+			overflow-x: auto;
+			scrollbar-width: none;
+			mask-image: linear-gradient(to right, #000 85%, transparent);
+		}
+		.links::-webkit-scrollbar {
+			display: none;
+		}
+		.nav-link {
+			flex: none;
+			padding: 8px 9px;
+			font-size: 14px;
+		}
+	}
+</style>
